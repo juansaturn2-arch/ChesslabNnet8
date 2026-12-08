@@ -9,7 +9,7 @@ ChesslabNnet8 is one UCI engine with **seven brains** in a single `.exe`:
 
 You pick the brain from a drop-down list. The engine can also play its brains against each other, and it carries its own Polyglot opening book inside the exe.
 
-**Measured strength: about 3200–3270** (170 test games: 90 in Arena at 5+0 against nine engines, plus 80 in my CLEloFinder tool). Full PGNs are in [`games/`](games/).
+**Measured strength: 3098 ±16 Elo** (1000 games in my CLEloFinder tool against Stockfish 3, Stockfish 5 and CLPext 0.2–0.4). Full PGNs are in [`games/`](games/).
 
 This engine is the end of a road that started with a Python script that played illegal moves at about 600 Elo.
 
@@ -17,17 +17,17 @@ This engine is the end of a road that started with a Python script that played i
 
 ## The journey
 
-| Stage | What it was | Strength (my estimate) |
+| Stage | What it was | Elo (CLEloFinder) |
 |---|---|---|
-| **K7Homebrew v1.0** | 10x12 mailbox board, alpha-beta, transposition table, piece-square tables, UCI. First big bugs fixed: 0x88 logic on a 10x12 board, and a 16-bit move overflowing at square 98 (moves became 32-bit). | — |
-| **K7Homebrew v5.1** | PVS, LMR, null move, killer and history moves, quiescence, pawn structure, king safety. The best of many prototypes. | ~2275–2350 |
-| **K7Homebrew v5.2 "Tunable"** | Every evaluation weight is a UCI option or a line in `weights.txt`. | ~2350 |
-| **CLHBSpeed 1.0** | v5.1 plus speed and strength limits: NodeLimit, MaxDepth, MoveTimeCap. | ~2250–2350 |
-| **K7Homebrew v6** | v5.1 search with an `Eval` option: Homebrew, CLCore (a CPW-style eval) or NNUE. | — |
-| **ChesslabHB7** | v6 + v5.2 weights + CLHBSpeed options + logging; answers `stop`/`isready` during a search. | ~2350 (Homebrew eval) |
-| **K7CustomNetV1** | v6 search with every eval removed except **my own K7 net** (`NetFile`). The experiment: can my own data and trainer make a real net? | 1.5M positions ≈ 2200, 10M ≈ 2425–2450, 54M / 100M (512 hidden) beat CLCoreAVX2 and CLMaster64 |
-| **K7CustomNetV2** | Same nets, much stronger search (see below). | ~3200–3270 |
-| **ChesslabNnet8** | V2's search with six nets built in, the Homebrew eval as a seventh brain, an embedded book and brain-vs-brain self-play. | Same as V2 with the 31k brain |
+| **K7Homebrew v1.0** | 10x12 mailbox board, alpha-beta, transposition table, piece-square tables, UCI. First big bugs fixed: 0x88 logic on a 10x12 board, and a 16-bit move overflowing at square 98 (moves became 32-bit). | not rated |
+| **K7Homebrew v5.1** | PVS, LMR, null move, killer and history moves, quiescence, pawn structure, king safety. The best of many prototypes. | 2138 ±138 |
+| **K7Homebrew v5.2 "Tunable"** | Every evaluation weight is a UCI option or a line in `weights.txt`. | 2361 ±50 |
+| **CLHBSpeed 1.0** | v5.1 plus speed and strength limits: NodeLimit, MaxDepth, MoveTimeCap. | 2022 ±39 |
+| **K7Homebrew v6** | v5.1 search with an `Eval` option: Homebrew, CLCore (a CPW-style eval) or NNUE. | not rated |
+| **ChesslabHB7** | v6 + v5.2 weights + CLHBSpeed options + logging; answers `stop`/`isready` during a search. | not rated |
+| **K7CustomNetV1** | v6 search with every eval removed except **my own K7 net** (`NetFile`). The experiment: can my own data and trainer make a real net? | 2118 (21k net) to 2865 (31k net) |
+| **K7CustomNetV2** | Same nets, much stronger search (see below). | 2364 (21k net) to 3114 (31k net) |
+| **ChesslabNnet8** | V2's search with six nets built in, the Homebrew eval as a seventh brain, an embedded book and brain-vs-brain self-play. | **3098 ±16** (1000 games) |
 
 ### K7CustomNetV2 search upgrades
 
@@ -97,71 +97,25 @@ The names are rough strength tags (31k ≈ 3100). The 31k net is the final one: 
 
 ## Results
 
+**ChesslabNnet8: 3098 ±16 Elo from 1000 games** in my rating tool, CLEloFinder.
+
 **Setup:**
-- Arena, **5+0** time control (300 s per side), Intel i9-9900K.
-- One thread for every engine.
+- 1000 games against five fixed anchors, 200 games each. Colours alternate every game.
+- One thread for every engine (Nnet8 is single-threaded), Intel i9-9900K.
 - Brain = 31k (200M positions, 512 hidden, λ0.5).
-- Colours alternate every game. All games are in [`games/`](games/).
 
-### Stockfish 4–7 (rating-list ratings, 1 CPU): 40 games
-
-| Opponent | List rating | W / D / L | Score | Performance |
+| Anchor | Anchor rating | Nnet8 W / D / L | Score | Performance |
 |---|---|---|---|---|
-| Stockfish 4 | 3155 | 6 / 2 / 2 | 7 / 10 | ~3300 |
-| Stockfish 5 | 3238 | 5 / 1 / 4 | 5.5 / 10 | ~3275 |
-| Stockfish 6 | 3280 | 4 / 3 / 3 | 5.5 / 10 | ~3315 |
-| Stockfish 7 | 3302 | 3 / 4 / 3 | 5 / 10 | ~3300 |
-| **Total** | avg 3244 | **18 / 10 / 12** | **23 / 40 (57.5%)** | **~3300** (95%: 3200–3400) |
+| CLPext 0.4 | 3246 | 25 / 78 / 97 | 64 / 200 (32.0%) | 3115 |
+| Stockfish 5 | 3238 | 13 / 92 / 95 | 59 / 200 (29.5%) | 3087 |
+| CLPext 0.3 | 3166 | 41 / 88 / 71 | 85 / 200 (42.5%) | 3113 |
+| CLPext 0.2 | 3134 | 49 / 83 / 68 | 90.5 / 200 (45.2%) | 3101 |
+| Stockfish 3 | 3129 | 41 / 86 / 73 | 84 / 200 (42.0%) | 3073 |
+| **Total** | avg 3183 | **169 / 427 / 404** | **382 / 1000 (38.2%)** | **3098 ±16** |
 
-### Gauntlet 2900–3150: 40 games
+All five anchors give a performance between 3073 and 3115, so the result is consistent. The anchors are two Stockfish versions and three versions of CLPext, my handcrafted PEXT-bitboard engine. CLPext doesn't share any code or eval with Nnet8.
 
-| Opponent | Rating | W / D / L | Score |
-|---|---|---|---|
-| Demolito 2021 | 3153 | 9 / 0 / 1 | 9 / 10 |
-| Crafty 25.3 | 3000 | 8 / 1 / 1 | 8.5 / 10 |
-| CL4k64 (4ku derivative) | 2900 | 8 / 0 / 2 | 8 / 10 |
-| ChesslabGM64 (Stockfish 2.3 derivative) | 3111 | 4 / 4 / 2 | 6 / 10 |
-| **Total** | avg 3041 | **29 / 5 / 6** | **31.5 / 40 (78.8%)**: performance ~3285 |
-
-### RukChess 4.2.0 (3392): 10 games
-
-A step up to a small NNUE engine rated above it, this time with a much wider spread of openings: Grünfeld, Scotch, Caro-Kann, English and Giuoco Piano.
-
-| Opponent | Rating | W / D / L | Score | Performance |
-|---|---|---|---|---|
-| RukChess 4.2.0 | 3392 | 0 / 3 / 7 | 1.5 / 10 | ~3090 (95%: 2600–3245) |
-
-The engine held all three draws and lost most of the other games in long endgame grinds, but RukChess was clearly stronger.
-
-### CLEloFinder v1.4: 80 games
-
-My own rating tool played K7CustomNetV2 with the 31k net (the same search code as ChesslabNnet8) against **ChesslabNnet9** as the anchor, rated 3340 ±18.
-
-| Anchor | Anchor rating | Games | Result | Performance |
-|---|---|---|---|---|
-| ChesslabNnet9 | 3340 ±18 | 80 | about 17 / 80 | **3114 ±91** |
-
-### Overall
-
-| Set | Games | Performance |
-|---|---|---|
-| Stockfish 4–7 + gauntlet | 80 | ~3290 (±75) |
-| + RukChess | 90 | ~3273 (±67) |
-| CLEloFinder (Nnet9 anchor) | 80 | ~3114 (±91) |
-| **Everything pooled** | **170** | **~3200 (±56)** |
-
-The Arena games and the CLEloFinder games disagree by about 180 points. That's more than luck explains, so one setup is probably pulling its number one way:
-
-- **Nnet9 is a sibling engine.** Related engines share blind spots, and the stronger one exploits them, so gaps between them look bigger than against outside engines. I saw the same thing when my 1024 net beat my 512 net head to head but did no better against other engines.
-- **One anchor carries all the risk.** If Nnet9's 3340 is off, the 3114 moves by the same amount. The Arena games spread that risk over nine engines with list ratings.
-
-So the honest summary is **about 3200 (the pooled 170-game figure) to 3270 (the independent engines only), at 5 minutes per game.**
-
-**Notes:**
-- This is an unofficial rating at 5 minutes per game. At longer time controls it may come out different.
-- The book chose mostly French and Ruy Lopez openings in the Stockfish games. The RukChess games used a much wider set, and the result there was lower, so the narrow openings may have flattered the Stockfish numbers a little.
-- Earlier single test games at 120+6 included draws with SLSD (Stockfish in C, ~3400) and losses to Marvin and Stockfish 5. Single games proved to be a poor guide: each one could suggest anything from ~3100 to ~3400.
-- Next step: CLEloFinder runs against two or three unrelated anchors (RukChess, Stockfish 6) to settle whether 3200 or 3270 is closer.
+This replaces the earlier estimate of about 3200, which came from only 170 games with mixed rating sources. The 1000-game result matches the net's name: **31k ≈ 3100**.
 
 ---
 
@@ -230,4 +184,4 @@ Build variants:
 - The authors of every engine it was tested against.
 - Written with AI pair-programming (Claude), with K7 as the coach: chess knowledge, direction, testing and every training run.
 
-**K7 ChessLab**: from a 600-Elo Python script that played illegal moves, to a 2350 hand-written eval, to a ~3200-class engine running nets I trained myself.
+**K7 ChessLab**: from a 600-Elo Python script that played illegal moves, to a 2361 hand-written eval, to a 3100-class engine running nets I trained myself.
