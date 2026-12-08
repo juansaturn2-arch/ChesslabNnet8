@@ -2,6 +2,8 @@
 
 **A homebrew 10x12-mailbox chess engine with its own NNUE nets, built from scratch by K7 (K7 ChessLab).**
 
+![ChesslabNnet8](ChesslabNnet8.png)
+
 ChesslabNnet8 is one UCI engine with **seven brains** in a single `.exe`:
 
 - **six neural nets I trained myself**, built into the exe with `incbin`;
